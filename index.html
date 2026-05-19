@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI for SDGs Indonesia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --green: #00c853;
+      --green-light: #69f0ae;
+      --green-dark: #00701a;
+      --teal: #00bfa5;
+      --blue: #1565c0;
+      --bg: #0a0f0d;
+      --surface: #111a14;
+      --surface2: #182419;
+      --border: #1f3024;
+      --text: #e8f5e9;
+      --muted: #7fa98a;
+      --accent: #b2ff59;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,15,13,0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Syne', sans-serif; font-size: 1.2rem; color: var(--accent); letter-spacing: 1px; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 20%, rgba(0,200,83,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 80% 80%, rgba(0,191,165,0.08) 0%, transparent 60%),
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,200,83,0.03) 39px, rgba(0,200,83,0.03) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,200,83,0.03) 39px, rgba(0,200,83,0.03) 40px);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(0,200,83,0.1); border: 1px solid rgba(0,200,83,0.3);
+      padding: .4rem 1rem; border-radius: 999px;
+      font-size: .75rem; font-weight: 600; color: var(--green-light);
+      letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 1.5rem; position: relative; z-index: 1;
+      animation: fadeDown .6s ease both;
+    }
+    .hero-badge span { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-15px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(25px)} to{opacity:1;transform:translateY(0)} }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 5.5rem);
+      line-height: 1.05; font-weight: 800;
+      position: relative; z-index: 1;
+      animation: fadeUp .7s .1s ease both;
+    }
+    .hero h1 .accent { color: var(--accent); }
+    .hero p {
+      max-width: 560px; margin: 1.5rem auto 2.5rem;
+      color: var(--muted); line-height: 1.8; font-size: 1.05rem;
+      position: relative; z-index: 1;
+      animation: fadeUp .7s .2s ease both;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+      position: relative; z-index: 1;
+      animation: fadeUp .7s .3s ease both;
+    }
+    .btn-primary {
+      background: var(--accent); color: #000; border: none;
+      padding: .8rem 2rem; border-radius: 8px;
+      font-weight: 700; font-size: .95rem; cursor: pointer;
+      text-decoration: none; transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 0 24px rgba(178,255,89,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(178,255,89,0.5); }
+    .btn-outline {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border);
+      padding: .8rem 2rem; border-radius: 8px;
+      font-weight: 600; font-size: .95rem; cursor: pointer;
+      text-decoration: none; transition: border-color .2s, color .2s;
+    }
+    .btn-outline:hover { border-color: var(--green); color: var(--green-light); }
+
+    /* STATS */
+    .stats-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem;
+      padding: 3rem 2rem; max-width: 1000px; margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.5rem 2rem; text-align: center;
+      flex: 1; min-width: 160px;
+      transition: border-color .2s, transform .2s;
+    }
+    .stat-card:hover { border-color: var(--green); transform: translateY(-4px); }
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: .8rem; color: var(--muted); margin-top: .3rem; font-weight: 500; }
+
+    /* SECTION COMMON */
+    section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block; font-size: .72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      color: var(--green-light); margin-bottom: .8rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; line-height: 1.15; margin-bottom: 1rem;
+    }
+    .section-sub { color: var(--muted); max-width: 540px; line-height: 1.75; }
+    hr.divider { border: none; border-top: 1px solid var(--border); margin: 0 2rem; }
+
+    /* DASHBOARD */
+    #dashboard { padding-top: 5rem; }
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .chart-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      transition: border-color .25s;
+    }
+    .chart-card:hover { border-color: var(--teal); }
+    .chart-card.wide { grid-column: 1 / -1; }
+    .chart-card h3 { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: 1.2rem; }
+    .chart-card h3 span { color: var(--muted); font-weight: 400; font-size: .8rem; }
+    .chart-wrap { position: relative; height: 230px; }
+    .chart-wrap.tall { height: 280px; }
+
+    /* SDG CARDS */
+    .sdg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.2rem; margin-top: 3rem;
+    }
+    .sdg-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.5rem;
+      transition: transform .2s, border-color .2s;
+      cursor: default;
+    }
+    .sdg-card:hover { transform: translateY(-4px); border-color: var(--green); }
+    .sdg-icon { font-size: 2rem; margin-bottom: .8rem; }
+    .sdg-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: .4rem; }
+    .sdg-card p { font-size: .82rem; color: var(--muted); line-height: 1.65; }
+    .sdg-tag {
+      display: inline-block; margin-top: .8rem;
+      background: rgba(0,200,83,0.1); color: var(--green-light);
+      border-radius: 999px; padding: .2rem .7rem; font-size: .72rem; font-weight: 600;
+    }
+
+    /* BERITA BAIK */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .news-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      transition: transform .2s, border-color .2s;
+    }
+    .news-card:hover { transform: translateY(-5px); border-color: var(--teal); }
+    .news-thumb {
+      height: 140px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+    }
+    .news-body { padding: 1.2rem; }
+    .news-meta { font-size: .72rem; color: var(--muted); margin-bottom: .5rem; }
+    .news-body h4 { font-size: .95rem; font-weight: 700; line-height: 1.45; margin-bottom: .5rem; }
+    .news-body p { font-size: .82rem; color: var(--muted); line-height: 1.65; }
+    .news-chip {
+      display: inline-block; margin-top: .8rem;
+      background: rgba(0,191,165,0.1); color: var(--teal);
+      border-radius: 999px; padding: .2rem .7rem; font-size: .72rem; font-weight: 600;
+    }
+
+    /* AI TOOL */
+    .tool-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem;
+      margin-top: 3rem; display: flex; flex-direction: column; gap: 1rem;
+    }
+    .tool-box select, .tool-box textarea {
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: .8rem 1rem;
+      font-family: inherit; font-size: .9rem; outline: none;
+      transition: border-color .2s;
+    }
+    .tool-box select:focus, .tool-box textarea:focus { border-color: var(--green); }
+    .tool-box textarea { resize: vertical; min-height: 100px; }
+    .tool-box label { font-size: .82rem; color: var(--muted); font-weight: 600; }
+    #tool-result {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1rem;
+      font-size: .88rem; color: var(--text); line-height: 1.75;
+      min-height: 80px; display: none;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      text-align: center; padding: 2.5rem 2rem;
+      color: var(--muted); font-size: .82rem;
+    }
+    footer strong { color: var(--accent); }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 700px) {
+      nav { padding: 1rem; }
+      .nav-links { display: none; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .chart-card.wide { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌿 AI4SDGs</div>
+  <ul class="nav-links">
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#sdgs">Program</a></li>
+    <li><a href="#berita">Berita Baik</a></li>
+    <li><a href="#tools">AI Tools</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-badge"><span></span> Open Source · Indonesia · 2025</div>
+  <h1>AI untuk <span class="accent">SDGs</span><br/>Indonesia</h1>
+  <p>Platform open-source yang menggunakan kecerdasan buatan untuk mempercepat pencapaian Tujuan Pembangunan Berkelanjutan di seluruh Indonesia.</p>
+  <div class="hero-cta">
+    <a href="#dashboard" class="btn-primary">Lihat Dashboard</a>
+    <a href="#sdgs" class="btn-outline">Eksplorasi Program</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-card"><div class="stat-num" id="cnt1">0</div><div class="stat-label">Provinsi Tercakup</div></div>
+  <div class="stat-card"><div class="stat-num" id="cnt2">0</div><div class="stat-label">Model AI Aktif</div></div>
+  <div class="stat-card"><div class="stat-num" id="cnt3">0</div><div class="stat-label">Warga Terdampak</div></div>
+  <div class="stat-card"><div class="stat-num" id="cnt4">0</div><div class="stat-label">SDG Goals Ditangani</div></div>
+</div>
+
+<hr class="divider" />
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="section-tag">📊 Dashboard</div>
+  <h2 class="section-title">Progres AI for SDGs<br/>secara Real-time</h2>
+  <p class="section-sub">Data visualisasi kemajuan implementasi AI untuk mendukung Tujuan Pembangunan Berkelanjutan di Indonesia.</p>
+
+  <div class="dashboard-grid">
+    <!-- Bar Chart -->
+    <div class="chart-card">
+      <h3>Akurasi Model AI per Sektor <span>(%)</span></h3>
+      <div class="chart-wrap"><canvas id="barChart"></canvas></div>
+    </div>
+
+    <!-- Doughnut -->
+    <div class="chart-card">
+      <h3>Distribusi Program <span>(2025)</span></h3>
+      <div class="chart-wrap"><canvas id="doughnutChart"></canvas></div>
+    </div>
+
+    <!-- Line Chart wide -->
+    <div class="chart-card wide">
+      <h3>Tren Dampak AI terhadap SDGs <span>Jan–Des 2024</span></h3>
+      <div class="chart-wrap tall"><canvas id="lineChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- SDG PROGRAMS -->
+<section id="sdgs">
+  <div class="section-tag">🎯 Program</div>
+  <h2 class="section-title">5 Fokus Utama<br/>AI for SDGs</h2>
+  <p class="section-sub">Lima bidang prioritas di mana AI digunakan untuk memberikan dampak nyata bagi masyarakat Indonesia.</p>
+
+  <div class="sdg-grid">
+    <div class="sdg-card">
+      <div class="sdg-icon">🤝</div>
+      <h4>AI untuk Bantuan Sosial</h4>
+      <p>Sistem AI untuk mengidentifikasi dan menjangkau kelompok rentan, mengoptimalkan distribusi bantuan sosial.</p>
+      <span class="sdg-tag">SDG 1 · SDG 10</span>
+    </div>
+    <div class="sdg-card">
+      <div class="sdg-icon">💼</div>
+      <h4>AI untuk Ekonomi Inklusif</h4>
+      <p>Model prediktif untuk UMKM, akses kredit mikro, dan pemetaan peluang kerja di daerah terpencil.</p>
+      <span class="sdg-tag">SDG 8 · SDG 9</span>
+    </div>
+    <div class="sdg-card">
+      <div class="sdg-icon">🌍</div>
+      <h4>AI untuk Climate Monitoring</h4>
+      <p>Pemantauan emisi karbon, deforestasi, dan bencana alam secara real-time menggunakan computer vision.</p>
+      <span class="sdg-tag">SDG 13 · SDG 15</span>
+    </div>
+    <div class="sdg-card">
+      <div class="sdg-icon">📚</div>
+      <h4>AI untuk Education Platform</h4>
+      <p>Platform adaptif yang menyesuaikan konten belajar dengan kemampuan siswa di seluruh pelosok Indonesia.</p>
+      <span class="sdg-tag">SDG 4 · SDG 17</span>
+    </div>
+    <div class="sdg-card">
+      <div class="sdg-icon">🌾</div>
+      <h4>AI untuk Smart Agriculture</h4>
+      <p>Rekomendasi pertanian cerdas berbasis cuaca, tanah, dan harga pasar untuk meningkatkan hasil panen petani.</p>
+      <span class="sdg-tag">SDG 2 · SDG 12</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- BERITA BAIK -->
+<section id="berita">
+  <div class="section-tag">📰 Berita Baik</div>
+  <h2 class="section-title">Kabar Positif<br/>dari Indonesia</h2>
+  <p class="section-sub">Kisah sukses dan pencapaian nyata dari implementasi AI untuk pembangunan berkelanjutan di Indonesia.</p>
+
+  <div class="news-grid">
+    <div class="news-card">
+      <div class="news-thumb" style="background: linear-gradient(135deg,#00c85322,#69f0ae11)">🌾</div>
+      <div class="news-body">
+        <div class="news-meta">🗓 12 Jan 2025 · Jawa Timur</div>
+        <h4>AI Bantu Petani Malang Tingkatkan Hasil Panen 40%</h4>
+        <p>Lebih dari 2.000 petani di Kabupaten Malang menggunakan aplikasi AI rekomendasi tanam berbasis data iklim lokal.</p>
+        <span class="news-chip">Smart Agriculture</span>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-thumb" style="background: linear-gradient(135deg,#1565c022,#42a5f511)">📚</div>
+      <div class="news-body">
+        <div class="news-meta">🗓 3 Feb 2025 · NTT</div>
+        <h4>Platform AI Belajar Adaptif Jangkau 50.000 Siswa Terpencil</h4>
+        <p>Di wilayah 3T NTT, platform edukasi berbasis AI sukses mengurangi kesenjangan belajar antara kota dan desa.</p>
+        <span class="news-chip">Education</span>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-thumb" style="background: linear-gradient(135deg,#00bfa522,#80cbc411)">🌍</div>
+      <div class="news-body">
+        <div class="news-meta">🗓 20 Mar 2025 · Kalimantan</div>
+        <h4>Sistem AI Deteksi Deforestasi Real-time Lindungi 1,2 Juta Ha Hutan</h4>
+        <p>Kolaborasi pemerintah dan startup lokal menggunakan computer vision satelit untuk patroli hutan otomatis.</p>
+        <span class="news-chip">Climate Monitoring</span>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-thumb" style="background: linear-gradient(135deg,#f9a82522,#ffe08211)">🤝</div>
+      <div class="news-body">
+        <div class="news-meta">🗓 8 Apr 2025 · Sulawesi</div>
+        <h4>AI Percepat Penyaluran Bansos ke 300 Desa Terpencil</h4>
+        <p>Algoritma pencocokan data kependudukan membantu Dinsos Sulsel memverifikasi penerima bantuan 10× lebih cepat.</p>
+        <span class="news-chip">Bantuan Sosial</span>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-thumb" style="background: linear-gradient(135deg,#7b1fa222,#ce93d811)">💼</div>
+      <div class="news-body">
+        <div class="news-meta">🗓 15 Mei 2025 · Jawa Barat</div>
+        <h4>UMKM Bandung Tembus Pasar Global Berkat Rekomendasi AI</h4>
+        <p>500+ pelaku UMKM kain tradisional berhasil masuk platform ekspor digital dengan panduan strategi berbasis AI.</p>
+        <span class="news-chip">Ekonomi Inklusif</span>
+      </div>
+    </div>
+    <div class="news-card">
+      <div class="news-thumb" style="background: linear-gradient(135deg,#b71c1c22,#ef9a9a11)">🏥</div>
+      <div class="news-body">
+        <div class="news-meta">🗓 2 Jun 2025 · Papua</div>
+        <h4>AI Diagnosis Dini Malaria Selamatkan Ratusan Jiwa di Papua</h4>
+        <p>Model machine learning berbasis foto mikroskop membantu Puskesmas Papua diagnosis malaria tanpa dokter spesialis.</p>
+        <span class="news-chip">Kesehatan · SDG 3</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- AI TOOLS INTERACTIVE -->
+<section id="tools">
+  <div class="section-tag">🤖 AI Tools Interaktif</div>
+  <h2 class="section-title">Coba Rekomendasi<br/>AI Langsung</h2>
+  <p class="section-sub">Simulasikan bagaimana AI memberikan rekomendasi berdasarkan sektor dan kondisi yang kamu masukkan.</p>
+
+  <div class="tool-box">
+    <div>
+      <label>Pilih Sektor SDG</label>
+      <select id="sector-select">
+        <option value="pertanian">🌾 Smart Agriculture</option>
+        <option value="pendidikan">📚 Education Platform</option>
+        <option value="iklim">🌍 Climate Monitoring</option>
+        <option value="sosial">🤝 Bantuan Sosial</option>
+        <option value="ekonomi">💼 Ekonomi Inklusif</option>
+      </select>
+    </div>
+    <div>
+      <label>Deskripsikan kondisi / masalah kamu</label>
+      <textarea id="problem-input" placeholder="Contoh: Tanaman padi saya sering gagal panen karena curah hujan tidak menentu di Jawa Timur..."></textarea>
+    </div>
+    <button class="btn-primary" id="analyze-btn" onclick="runAI()">🔍 Analisis dengan AI</button>
+    <div id="tool-result"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>🌿 <strong>AI for SDGs Indonesia</strong> — Platform Open Source untuk Indonesia Lebih Baik</p>
+  <p style="margin-top:.4rem">Dibuat dengan ❤️ oleh mahasiswa · Tugas Mata Kuliah · Open Source di GitHub</p>
+</footer>
+
+<script>
+  // === COUNTER ANIMATION ===
+  function animateCount(id, target, suffix = '') {
+    let start = 0;
+    const el = document.getElementById(id);
+    const duration = 1800;
+    const step = Math.ceil(target / (duration / 16));
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { start = target; clearInterval(timer); }
+      el.textContent = start.toLocaleString('id-ID') + suffix;
+    }, 16);
+  }
+
+  // Trigger when visible
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCount('cnt1', 34, '');
+        animateCount('cnt2', 12, '');
+        animateCount('cnt3', 2400000, '+');
+        animateCount('cnt4', 9, '');
+        statsObserver.disconnect();
+      }
+    });
+  });
+  statsObserver.observe(document.getElementById('cnt1'));
+
+  // === CHART.JS SETUP ===
+  Chart.defaults.color = '#7fa98a';
+  Chart.defaults.borderColor = '#1f3024';
+  Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+  // Bar Chart
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Pertanian', 'Pendidikan', 'Iklim', 'Sos. Bantuan', 'Ekonomi'],
+      datasets: [{
+        label: 'Akurasi (%)',
+        data: [88, 91, 84, 79, 86],
+        backgroundColor: ['#00c853cc', '#b2ff59cc', '#00bfa5cc', '#1565c0cc', '#69f0aecc'],
+        borderRadius: 8, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, grid: { color: '#1f3024' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // Doughnut
+  new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Smart Agri', 'Education', 'Climate', 'Sosial', 'Ekonomi'],
+      datasets: [{
+        data: [28, 22, 18, 17, 15],
+        backgroundColor: ['#00c853','#b2ff59','#00bfa5','#1565c0','#69f0ae'],
+        borderColor: '#111a14', borderWidth: 3,
+        hoverOffset: 10
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 14, boxWidth: 12 } }
+      }
+    }
+  });
+
+  // Line Chart
+  const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: 'Smart Agriculture',
+          data: [42, 55, 60, 63, 70, 75, 80, 82, 85, 88, 90, 93],
+          borderColor: '#00c853', backgroundColor: 'rgba(0,200,83,0.08)',
+          tension: 0.4, fill: true, pointRadius: 4
+        },
+        {
+          label: 'Climate Monitoring',
+          data: [30, 38, 45, 50, 55, 58, 62, 67, 70, 72, 75, 80],
+          borderColor: '#00bfa5', backgroundColor: 'rgba(0,191,165,0.06)',
+          tension: 0.4, fill: true, pointRadius: 4
+        },
+        {
+          label: 'Education AI',
+          data: [20, 30, 40, 48, 55, 60, 66, 70, 75, 80, 85, 91],
+          borderColor: '#b2ff59', backgroundColor: 'rgba(178,255,89,0.05)',
+          tension: 0.4, fill: true, pointRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { padding: 16, boxWidth: 12 } } },
+      scales: {
+        y: { beginAtZero: true, max: 100, grid: { color: '#1f3024' },
+             title: { display: true, text: 'Skor Dampak (0–100)', color: '#7fa98a' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+
+  // === AI TOOL SIMULATION ===
+  const aiResponses = {
+    pertanian: [
+      "🌱 Berdasarkan analisis data iklim terkini, rekomendasi sistem irigasi tetes (drip irrigation) cocok diterapkan di wilayah dengan curah hujan tidak menentu. Jadwal tanam optimal: mulai akhir Oktober saat kelembaban tanah >40%.",
+      "🌾 Model prediksi hama menunjukkan risiko serangan wereng 68% pada bulan depan. Disarankan aplikasi pestisida biologis berbasis Beauveria bassiana 2 minggu sebelumnya.",
+    ],
+    pendidikan: [
+      "📚 Profil belajar siswa menunjukkan gaya visual-kinestetik dominan. Rekomendasi: konten video interaktif 10–15 menit per sesi dengan kuis terintegrasi. Waktu belajar optimal: pukul 16.00–18.00.",
+      "🎯 Analisis gap kompetensi menunjukkan kelemahan di matematika dasar. Disarankan modul remedial adaptif selama 3 minggu dengan pendekatan gamifikasi.",
+    ],
+    iklim: [
+      "🌍 Deteksi citra satelit menunjukkan penurunan tutupan hutan 2,3% dalam 6 bulan terakhir di wilayah buffer zone. Titik hotspot teridentifikasi di koordinat sekitar zona tersebut.",
+      "🌡️ Model prediksi suhu menunjukkan peningkatan 0,8°C rata-rata dalam 5 tahun ke depan. Rekomendasi: percepatan program urban farming dan penghijauan tepi jalan.",
+    ],
+    sosial: [
+      "🤝 Algoritma pencocokan data mendeteksi 1.247 KK yang belum menerima bantuan sosial namun memenuhi kriteria. Rekomendasi: validasi lapangan prioritas di 3 kecamatan teridentifikasi.",
+      "📋 Analisis sentimen media sosial menunjukkan peningkatan keluhan akses pangan +34% di wilayah pesisir. Disarankan aktivasi buffer stock Bulog setempat.",
+    ],
+    ekonomi: [
+      "💼 Analisis tren pasar menunjukkan permintaan produk kerajinan lokal meningkat 156% di platform e-commerce global Q1 2025. UMKM dengan kapasitas produksi >100 unit/bulan disarankan segera mendaftar platform ekspor.",
+      "📈 Model kredit mikro menunjukkan skor kelayakan rata-rata UMKM sektor kuliner di wilayah ini: 74/100. Produk pinjaman online tenor 12 bulan bunga 6% dinilai paling sesuai.",
+    ]
+  };
+
+  function runAI() {
+    const sector = document.getElementById('sector-select').value;
+    const problem = document.getElementById('problem-input').value.trim();
+    const resultEl = document.getElementById('tool-result');
+    const btn = document.getElementById('analyze-btn');
+
+    btn.textContent = '⏳ Menganalisis...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      const responses = aiResponses[sector];
+      const chosen = responses[Math.floor(Math.random() * responses.length)];
+      const extra = problem ? `\n\n💬 Berdasarkan deskripsi kamu: "${problem.substring(0,60)}..." — solusi di atas sangat relevan untuk kondisi tersebut.` : '';
+
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = `<strong style="color:var(--accent)">✅ Rekomendasi AI:</strong><br/><br/>${chosen.replace(/\n/g,'<br/>')}${extra.replace(/\n/g,'<br/>')}`;
+      btn.textContent = '🔍 Analisis dengan AI';
+      btn.disabled = false;
+    }, 1500);
+  }
+</script>
+</body>
+</html>
